@@ -100,7 +100,13 @@ def main():
     db.execute("CREATE SCHEMA IF NOT EXISTS raw")
     db.execute("CREATE TABLE IF NOT EXISTS raw._reperes (ressource VARCHAR PRIMARY KEY, depuis VARCHAR)")
     recu_a = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    for nom, (chemin, repere) in RESSOURCES.items():
+    selection = os.environ.get("DRUIDES_RESSOURCES")
+    noms = selection.split(",") if selection else RESSOURCES
+    inconnues = set(noms) - RESSOURCES.keys()
+    if inconnues:
+        raise SystemExit(f"Ressources inconnues : {', '.join(sorted(inconnues))}")
+    for nom in noms:
+        chemin, repere = RESSOURCES[nom]
         db.execute(f"CREATE TABLE IF NOT EXISTS raw.{nom} (id VARCHAR, doc JSON, recu_a VARCHAR)")
         depuis = None
         if repere and not tout:

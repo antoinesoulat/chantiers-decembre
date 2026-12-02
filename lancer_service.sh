@@ -12,8 +12,9 @@ docker build ${BUILD_OPTS:-} -q -t "$NOM" service > /dev/null
 docker rm -f "$NOM" > /dev/null 2>&1 || true
 # réseau de la machine : pas de redirection de port, le service écoute directement sur $PORT
 if [[ "${RUN_OPTS:-}" == *"--network host"* ]]; then RESEAU="-e PORT=$PORT"; else RESEAU="-p 127.0.0.1:$PORT:8000"; fi   # 127.0.0.1 : joignable depuis le VPS seulement, pas depuis Internet
+# Le conteneur de rédaction reçoit uniquement les réglages nécessaires au LLM.
 docker run -d --name "$NOM" --restart unless-stopped \
-  --env-file .env $RESEAU ${RUN_OPTS:-} \
+  --env-file <(grep -E '^(LLM_BASE_URL|LLM_API_KEY|LLM_MODEL|PRIX_PAR_MILLION_JETONS)=' .env) $RESEAU ${RUN_OPTS:-} \
   -v "$PWD/service/modeles:/app/modeles:ro" \
   -v "$PWD/service/donnees:/app/donnees:ro" \
   -v "$PWD/logs:/app/logs" \

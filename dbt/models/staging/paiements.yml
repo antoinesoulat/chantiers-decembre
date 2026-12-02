@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: stg_paiements
+    columns:
+      - name: paiement_id
+        data_tests: [not_null, unique]
+      - name: client_id
+        data_tests: [not_null]
+      - name: date_emission
+        data_tests: [not_null]
+      - name: date_echeance
+        data_tests: [not_null]
+      - name: montant
+        data_tests: [not_null]
